@@ -18,26 +18,61 @@ mm_data <- read_csv("m&m_data.csv")
 ## Introduction
 (Motivation + background + question of interest + thesis)
 
-We came up with the question: "does the actual red M&M proportion in a package align with the theoretical proportion of red M&Ms given by the M&M company?" We used a dataset collected by Josh Madison in 2007. Based on out analysis, we have insufficient evidence to prove that the actual red M&Ms proportion differs from the theoretical proportion of 0.13.
+Anyone who has opened a pack of M&Ms know that the colors of the candies never seem to come out evenly, so it is natural to wonder whether the company's number distributions actually match what ends up in our hands. According to the company 13% of the M&Ms in the packet should be red.
+
+
+So we came up with the question: "Does the actual red M&M proportion in a package align with the theoretical proportion of red M&Ms given by the M&M company?" We used a dataset collected by Josh Madison in 2007. Based on our analysis, we have insufficient evidence to prove that the actual red M&Ms proportion differs from the theoretical proportion of 0.13.
 
 ## Background
 (data citation and description + background info + unusual factor in the data + graph and label + optional numeric summaries)
 
-We used the [M&M dataset](https://joshmadison.com/2007/12/02/mms-color-distribution-analysis-individual-pack-data/) for our statistical test and analysis. The data is collected by Josh Madison who counted the numbers of each color in 48 packages of M&M's, which is a total of 2620 M&M's. The theoretical proportion of red M&M's in a package given by the company is 0.13 at the time the data was collected in 2007.
+We used the [M&M dataset](https://joshmadison.com/2007/12/02/mms-color-distribution-analysis-individual-pack-data/) for our statistical test and analysis. The data is collected by Josh Madison who counted the numbers of each color in 48 packages of M&M's, which is a total of 2620 M&M's. Each row of our data is one pack, and the variables we use are the total number of M&M’s in the pack and the number of red ones. Dividing the second by the first gives the share of red M&M’s in that pack. The theoretical proportion of red M&M's in a package given by the company is 0.13 at the time the data was collected in 2007.
 
 ```{r}
 ggplot(mm_data, aes(x = proportion)) +
   geom_histogram(col = "black", fill = "red") +
+  geom_vline(aes(xintercept = 0.13, linetype = "Company's claim (13%)"), linewidth = 1) +
+  geom_vline(aes(xintercept = 372/2620, linetype = "Observed overall (14.2%)"), linewidth = 1, color = "navy") +
   labs(title = "Red M&M Proportion Distribution",
        x = "Red M&M Proportion", 
        y = "Count")
 ```
 
+The histogram shows how the share of red varies from pack to pack. Packs range from very few red candies to about one in four, but they cluster around the company's 13% line, and the overall average of 14.2% sits just to the right of it.
+
+
 ## Statistical Analysis
 (parameter of interest + inference method + assumptions + CI or p-value)
 
-Let p be the true proportion of red M&M's in a package.
-Our hypothesis is $H_0: p = 0$ and $H_A: p ≠ 0$.
+Let $p$ be the true proportion of red M&M's among all M&M's produced.
+$$H_0: p = 0.13 \qquad H_A: p \neq 0.13$$
+
+We will conduct a one-sample z-test for a single population proportion, with a significance level of $\alpha = 0.05$. We pool all 2,620 candies candies from the 48 packs.
+
+Random Sample:  We assume the candies are a random sample of all M&M’s. 
+Independence: We assume each candy’s color is independent of the others.
+Large Sample: Under $H_0$, the expected number of red is $np_0 =$ `340.6` and the expected number of non-red is $n(1-p_0) =$ `2279.4`. Both are at least 10, so this is met.
+
+```{r}
+n_packs  <- nrow(mm_data)
+n_total  <- sum(mm_data$total)
+n_red    <- sum(mm_data$red)
+p_hat    <- n_red / n_total
+p0       <- 0.13
+
+se_null  <- sqrt(p0 * (1 - p0) / n_total)
+z_stat   <- (p_hat - p0) / se_null
+p_value  <- 2 * pnorm(-abs(z_stat))
+test     <- prop.test(n_red, n_total, p = p0, correct = FALSE)
+ci       <- test$conf.int
+```
+
+* Sample proportion: $\hat{p} = `r n_red` / `r n_total` =$ `r round(p_hat, 4)`
+* Standard error under $H_0$: $\sqrt{0.13(0.87)/`r n_total`} =$ `r round(se_null, 4)`
+* Test statistic: $z = (\hat{p} - 0.13)/SE =$ `r round(z_stat, 3)`
+* p-value (two-sided): `r round(p_value, 3)`
+* 95% confidence interval for $p$: (`r round(ci[1], 3)`, `r round(ci[2], 3)`)
+
 
 ## Discussion
 (Interpretation + limitation + additional questions or recommendation for future studies)
