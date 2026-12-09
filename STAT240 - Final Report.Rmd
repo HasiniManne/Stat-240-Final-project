@@ -21,7 +21,7 @@ mm_data <- read_csv("m&m_data.csv")
 Anyone who has opened a pack of M&Ms know that the colors of the candies never seem to come out evenly, so it is natural to wonder whether the company's number distributions actually match what ends up in our hands. According to the company 13% of the M&Ms in the packet should be red.
 
 
-So we came up with the question: "Does the actual red M&M proportion in a package align with the theoretical proportion of red M&Ms given by the M&M company?" We used a dataset collected by Josh Madison in 2007. Based on our analysis, we have insufficient evidence to prove that the actual red M&Ms proportion differs from the theoretical proportion of 0.13.
+So we came up with the question: "Does the actual red M&M proportion align with the theoretical proportion of red M&Ms given by the M&M company?" We used a dataset collected by Josh Madison in 2007. Based on our analysis, we have insufficient evidence to prove that the actual red M&Ms proportion differs from the theoretical proportion of 0.13.
 
 ## Background
 (data citation and description + background info + unusual factor in the data + graph and label + optional numeric summaries)
